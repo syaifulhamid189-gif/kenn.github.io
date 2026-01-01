@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Platform MVP</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Poppins', sans-serif; overflow-x: hidden; transition: all 0.3s; }
+body.dark { background: #000; color: #fff; }
+body.light { background: #f5f5f5; color: #000; }
+.bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.2; animation: float 20s infinite ease-in-out; }
+.orb1 { width: 500px; height: 500px; background: #9333ea; top: 10%; left: 10%; }
+.orb2 { width: 400px; height: 400px; background: #dc2626; bottom: 10%; right: 10%; animation-delay: 5s; }
+@keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(50px, -50px); } }
+.watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 120px; font-weight: bold; color: rgba(147,51,234,0.03); user-select: none; z-index: 1; }
+.container { position: relative; z-index: 2; max-width: 1800px; margin: 0 auto; padding: 2rem; }
+.navbar { position: fixed; top: 0; left: 0; right: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); border-bottom: 2px solid rgba(147,51,234,0.5); z-index: 1000; padding: 1.5rem 3rem; }
+.light .navbar { background: rgba(255,255,255,0.95); }
+.nav-content { max-width: 1800px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, #9333ea, #dc2626, #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-actions { display: flex; gap: 1rem; align-items: center; }
+.btn { padding: 0.8rem 2rem; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+.btn-primary { background: linear-gradient(135deg, #9333ea, #dc2626); color: #fff; }
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(147,51,234,0.5); }
+.page { display: none; padding-top: 100px; min-height: 100vh; }
+.page.active { display: block; animation: fadeIn 0.5s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.login-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3rem; max-width: 1400px; margin: 0 auto; padding: 2rem; }
+.login-box { background: rgba(20,20,30,0.95); border: 3px solid rgba(147,51,234,0.5); border-radius: 30px; padding: 4rem; text-align: center; transition: all 0.3s; }
+.light .login-box { background: #fff; }
+.login-box:hover { transform: translateY(-10px); box-shadow: 0 20px 60px rgba(147,51,234,0.6); }
+.card { background: rgba(20,20,30,0.95); border: 2px solid rgba(147,51,234,0.5); border-radius: 25px; padding: 2.5rem; transition: all 0.3s; margin-bottom: 2rem; }
+.light .card { background: #fff; }
+.card:hover { transform: translateY(-5px); box-shadow: 0 15px 50px rgba(147,51,234,0.6); }
+.dashboard { display: grid; grid-template-columns: 250px 1fr; gap: 2rem; }
+.sidebar { background: rgba(20,20,30,0.95); border: 2px solid rgba(147,51,234,0.5); border-radius: 25px; padding: 2rem; height: fit-content; position: sticky; top: 100px; }
+.light .sidebar { background: #fff; }
+.menu-item { padding: 1rem 1.5rem; margin-bottom: 0.5rem; border-radius: 15px; cursor: pointer; transition: all 0.3s; }
+.menu-item:hover, .menu-item.active { background: linear-gradient(135deg, #9333ea, #dc2626); color: #fff; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem; }
+.stat-big { font-size: 3rem; font-weight: 900; background: linear-gradient(135deg, #9333ea, #dc2626); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+input, textarea, select { width: 100%; padding: 1rem; background: rgba(10,10,20,0.8); border: 2px solid rgba(147,51,234,0.3); border-radius: 15px; color: #fff; margin-bottom: 1rem; }
+.light input, .light textarea, .light select { background: #f5f5f5; color: #000; }
+table { width: 100%; border-collapse: collapse; }
+table th, table td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(147,51,234,0.2); }
+table th { background: linear-gradient(135deg, #9333ea, #dc2626); color: #fff; }
+.badge { padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; color: #fff; }
+.modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 9999; }
+.modal.active { display: flex; }
+.modal-content { background: rgba(20,20,30,0.98); border: 3px solid rgba(147,51,234,0.5); border-radius: 30px; padding: 3rem; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.light .modal-content { background: #fff; }
+@media (max-width: 1200px) { .login-grid { grid-template-columns: 1fr; } .dashboard { grid-template-columns: 1fr; } .sidebar { position: relative; top: 0; } }
+</style>
+</head>
+<body class="dark">
+
+<!-- Background -->
+<div class="bg">
+<div class="watermark" id="watermark">KENNSOFTBOY</div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+<div class="nav-content">
+<div class="logo">⚡ ULTIMATE PLATFORM</div>
+<div class="nav-actions">
+<button class="btn btn-primary" onclick="toggleTheme()">🌓 Theme</button>
+<button class="btn btn-primary" id="userBtn" style="display:none" onclick="logout()">Logout</button>
+</div>
+</div>
+</nav>
+
+<!-- Login Page -->
+<div class="page active" id="loginPage">
+<div class="login-grid">
+<div class="login-box">
+<div style="font-size: 5rem; margin-bottom: 1.5rem;">👤</div>
+<span class="badge" style="background: linear-gradient(135deg, #3b82f6, #2563eb); display: inline-block; margin-bottom: 1rem;">USER ACCESS</span>
+<h2 style="font-size: 2.5rem; background: linear-gradient(135deg, #9333ea, #dc2626); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;">User Portal</h2>
+<p style="color: #a1a1aa; margin-bottom: 2rem;">View-only mode untuk user umum</p>
+<input type="text" id="userId" placeholder="Enter Telegram ID">
+<input type="text" id="userName" placeholder="Enter Name">
+<button class="btn btn-primary" style="width: 100%;" onclick="login('user')">🔓 Login as User</button>
+</div>
+
+<div class="login-box">
+<div style="font-size: 5rem; margin-bottom: 1.5rem;">👑</div>
+<span class="badge" style="background: linear-gradient(135deg, #dc2626, #991b1b); display: inline-block; margin-bottom: 1rem;">ADMIN ACCESS</span>
+<h2 style="font-size: 2.5rem; background: linear-gradient(135deg, #9333ea, #dc2626); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;">Admin Dashboard</h2>
+<p style="color: #a1a1aa; margin-bottom: 2rem;">Full system control untuk owner/admin</p>
+<input type="text" id="adminId" placeholder="Enter Telegram ID">
+<input type="text" id="adminName" placeholder="Enter Name">
+<button class="btn btn-primary" style="width: 100%;" onclick="login('admin')">👑 Login as Admin</button>
+</div>
+</div>
+</div>
+
+<!-- User Dashboard -->
+<div class="page" id="userPage">
+<div class="container">
+<h1 style="text-align: center; font-size: 4rem; background: linear-gradient(135deg, #9333ea, #dc2626, #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 3rem;">👁️ USER VIEW MODE</h1>
+
+<div class="stat-grid">
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">🔍 Profile Checker</h3>
+<p style="color: #a1a1aa;">Demo mode - View only</p>
+<button class="btn btn-primary" style="margin-top: 1rem;" onclick="alert('⚠️ View-only mode. No real execution.')">Try Demo</button>
+</div>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">💬 Submit Complaint</h3>
+<p style="color: #a1a1aa;">Send feedback or report issues</p>
+<button class="btn btn-primary" style="margin-top: 1rem;" onclick="openComplaintModal()">Submit</button>
+</div>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">📜 Terms & Disclaimer</h3>
+<p style="color: #a1a1aa;">Read our terms of service</p>
+<button class="btn btn-primary" style="margin-top: 1rem;" onclick="alert('📜 Terms: This is a demo platform. All data is simulated.')">Read</button>
+</div>
+</div>
+
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1.5rem;">Your Complaints</h3>
+<div id="userComplaints"></div>
+</div>
+</div>
+</div>
+
+<!-- Admin Dashboard -->
+<div class="page" id="adminPage">
+<div class="container">
+<div class="dashboard">
+<div class="sidebar">
+<div class="menu-item active" onclick="showAdminMenu('overview')">📊 Overview</div>
+<div class="menu-item" onclick="showAdminMenu('users')">👥 Users</div>
+<div class="menu-item" onclick="showAdminMenu('complaints')">💬 Complaints</div>
+<div class="menu-item" onclick="showAdminMenu('settings')">⚙️ Settings</div>
+<div class="menu-item" onclick="showAdminMenu('logs')">📋 Activity Logs</div>
+<div class="menu-item" onclick="showAdminMenu('payment')">💳 Payment</div>
+<div class="menu-item" onclick="showAdminMenu('email')">📧 Email</div>
+<div class="menu-item" onclick="showAdminMenu('calendar')">📅 Calendar</div>
+</div>
+
+<div>
+<div id="adminContent"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<h2 style="color: #9333ea; margin-bottom: 2rem;" id="modalTitle"></h2>
+<div id="modalBody"></div>
+<button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="closeModal()">Close</button>
+</div>
+</div>
+
+<script>
+const OWNER_ID = '8562538588';
+const WHITELISTED = ['8562538588', 'admin001', 'admin002'];
+let currentRole = null;
+let currentUser = '';
+let complaints = [
+{id: 'C-001', user: 'User001', text: 'Test complaint 1', status: 'Pending', note: ''},
+{id: 'C-002', user: 'User002', text: 'Test complaint 2', status: 'Review', note: 'Processing'},
+{id: 'C-003', user: 'User003', text: 'Test complaint 3', status: 'Closed', note: 'Resolved'}
+];
+
+function toggleTheme() {
+document.body.classList.toggle('dark');
+document.body.classList.toggle('light');
+}
+
+function login(role) {
+const id = role === 'admin' ? document.getElementById('adminId').value : document.getElementById('userId').value;
+const name = role === 'admin' ? document.getElementById('adminName').value : document.getElementById('userName').value;
+
+if (!id || !name) { alert('⚠️ Please fill all fields!'); return; }
+
+if (role === 'admin' && !WHITELISTED.includes(id)) {
+alert('⛔ Access Denied! Not in whitelist.');
+return;
+}
+
+currentRole = role;
+currentUser = name;
+document.getElementById('loginPage').classList.remove('active');
+document.getElementById(role === 'admin' ? 'adminPage' : 'userPage').classList.add('active');
+document.getElementById('userBtn').style.display = 'block';
+
+if (role === 'admin') showAdminMenu('overview');
+}
+
+function logout() {
+currentRole = null;
+currentUser = '';
+document.getElementById('adminPage').classList.remove('active');
+document.getElementById('userPage').classList.remove('active');
+document.getElementById('loginPage').classList.add('active');
+document.getElementById('userBtn').style.display = 'none';
+}
+
+function showAdminMenu(menu) {
+const menus = document.querySelectorAll('.menu-item');
+menus.forEach(m => m.classList.remove('active'));
+event.target.classList.add('active');
+
+let content = '';
+if (menu === 'overview') {
+content = `
+<h2 style="color: #9333ea; font-size: 2.5rem; margin-bottom: 2rem;">📊 Overview Panel</h2>
+<div class="stat-grid">
+<div class="card"><h3 style="color: #9333ea;">Total Users</h3><div class="stat-big">1,247</div><p style="color: #a1a1aa;">+12% from last month</p></div>
+<div class="card"><h3 style="color: #9333ea;">Active Sessions</h3><div class="stat-big">328</div><p style="color: #a1a1aa;">Currently online</p></div>
+<div class="card"><h3 style="color: #9333ea;">Revenue</h3><div class="stat-big">$12,450</div><p style="color: #a1a1aa;">+8% this month</p></div>
+<div class="card"><h3 style="color: #9333ea;">Complaints</h3><div class="stat-big">15</div><p style="color: #a1a1aa;">Pending review</p></div>
+</div>
+<div class="card"><h3 style="color: #9333ea; margin-bottom: 1.5rem;">📈 Statistics</h3><p style="color: #a1a1aa;">Charts will be displayed here (using Chart.js or similar in production)</p></div>
+`;
+} else if (menu === 'users') {
+content = `
+<div style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
+<h2 style="color: #9333ea; font-size: 2.5rem;">👥 User Management</h2>
+<button class="btn btn-primary" onclick="openAddUserModal()">➕ Add User</button>
+</div>
+<div class="card">
+<table>
+<thead><tr><th>ID</th><th>Username</th><th>Age</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td>${OWNER_ID}</td><td>@kenn</td><td>25</td><td><span class="badge" style="background: linear-gradient(135deg, #dc2626, #991b1b);">OWNER</span></td><td><span class="badge" style="background: linear-gradient(135deg, #10b981, #059669);">Active</span></td><td><button class="btn btn-primary" style="padding: 0.5rem 1rem;">Edit</button></td></tr>
+<tr><td>123456789</td><td>@john_doe</td><td>30</td><td><span class="badge" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">USER</span></td><td><span class="badge" style="background: linear-gradient(135deg, #10b981, #059669);">Active</span></td><td><button class="btn btn-primary" style="padding: 0.5rem 1rem;">Edit</button></td></tr>
+</tbody>
+</table>
+</div>
+`;
+} else if (menu === 'complaints') {
+content = `
+<h2 style="color: #9333ea; font-size: 2.5rem; margin-bottom: 2rem;">💬 Complaint Management</h2>
+${complaints.map(c => `
+<div class="card">
+<div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+<div><strong style="color: #9333ea;">#${c.id}</strong><p style="color: #a1a1aa;">From: ${c.user}</p></div>
+<span class="badge" style="background: ${c.status === 'Pending' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : c.status === 'Review' ? 'linear-gradient(135deg, #3b82f6, #2563eb)' : 'linear-gradient(135deg, #10b981, #059669)'};">${c.status}</span>
+</div>
+<p style="margin: 1rem 0; padding: 1rem; background: rgba(147,51,234,0.1); border-radius: 10px;">${c.text}</p>
+${c.note ? `<div style="background: rgba(147,51,234,0.1); padding: 1rem; border-radius: 10px; margin-bottom: 1rem;"><strong style="color: #9333ea;">Note:</strong> ${c.note}</div>` : ''}
+<div style="display: flex; gap: 1rem;">
+${c.status === 'Pending' ? '<button class="btn btn-primary" onclick="updateComplaint(\'' + c.id + '\', \'Review\')">👀 Review</button>' : ''}
+${c.status !== 'Closed' ? '<button class="btn btn-primary" onclick="updateComplaint(\'' + c.id + '\', \'Closed\')">✅ Close</button>' : ''}
+<button class="btn btn-primary" onclick="addNote('${c.id}')">📝 Add Note</button>
+</div>
+</div>
+`).join('')}
+`;
+} else if (menu === 'settings') {
+content = `
+<h2 style="color: #9333ea; font-size: 2.5rem; margin-bottom: 2rem;">⚙️ System Settings</h2>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">🧪 Test Mode</h3>
+<p style="color: #a1a1aa; margin-bottom: 1rem;">Enable/disable test mode for simulations</p>
+<button class="btn btn-primary" onclick="alert('✅ Test mode toggled!')">Toggle Test Mode</button>
+</div>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">🏷️ Watermark</h3>
+<p style="color: #a1a1aa; margin-bottom: 1rem;">Show/hide KENNSOFTBOY watermark</p>
+<button class="btn btn-primary" onclick="toggleWatermark()">Toggle Watermark</button>
+</div>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">👥 Whitelist</h3>
+<p style="color: #a1a1aa; margin-bottom: 1rem;">Manage admin whitelist</p>
+${WHITELISTED.map(w => `<div style="padding: 0.8rem; background: rgba(147,51,234,0.1); border-radius: 10px; margin-bottom: 0.5rem;">${w}</div>`).join('')}
+<button class="btn btn-primary" style="margin-top: 1rem;">➕ Add to Whitelist</button>
+</div>
+`;
+} else if (menu === 'payment') {
+content = `
+<h2 style="color: #9333ea; font-size: 2.5rem; margin-bottom: 2rem;">💳 Payment Integration</h2>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">Payment Gateway</h3>
+<p style="color: #a1a1aa; margin-bottom: 1rem;">Simulated payment interface. In production, integrate with Stripe/PayPal/etc.</p>
+<button class="btn btn-primary">Configure Payment</button>
+</div>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">Transactions</h3>
+<table>
+<thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+<tbody>
+<tr><td>TX-001</td><td>@user1</td><td>$50</td><td><span class="badge" style="background: linear-gradient(135deg, #10b981, #059669);">Success</span></td><td>2026-01-02</td></tr>
+<tr><td>TX-002</td><td>@user2</td><td>$30</td><td><span class="badge" style="background: linear-gradient(135deg, #f59e0b, #d97706);">Pending</span></td><td>2026-01-02</td></tr>
+</tbody>
+</table>
+</div>
+`;
+} else if (menu === 'email') {
+content = `
+<h2 style="color: #9333ea; font-size: 2.5rem; margin-bottom: 2rem;">📧 Email Notifications</h2>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">Send Email</h3>
+<input type="email" placeholder="Recipient Email">
+<input type="text" placeholder="Subject">
+<textarea rows="5" placeholder="Message"></textarea>
+<button class="btn btn-primary">📧 Send Email (Simulated)</button>
+</div>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">Email Templates</h3>
+<p style="color: #a1a1aa;">Manage email templates for automated notifications</p>
+<button class="btn btn-primary">Manage Templates</button>
+</div>
+`;
+} else if (menu === 'calendar') {
+content = `
+<h2 style="color: #9333ea; font-size: 2.5rem; margin-bottom: 2rem;">📅 Calendar & Scheduling</h2>
+<div class="card">
+<h3 style="color: #9333ea; margin-bottom: 1rem;">Upcoming Events</h3>
+<div style="padding: 1rem; background: rgba(147,51,234,0.1); border-radius: 10px; margin-bottom: 0.5rem;">
+<strong>Meeting with Team</strong><br><span style="color: #a1a1aa;">Jan 5, 2026 - 10:00 AM</span>
+</div>
+<div style="padding: 1rem; background: rgba(147,51,234,0.1); border-radius: 10px; margin-bottom: 0.5rem;">
+<strong>Product Launch</strong><br><span style="color: #a1a1aa;">Jan 10, 2026 - 2:00 PM</span>
+</div>
+<button class="btn btn-primary" style="margin-top: 1rem;">➕ Add Event</button>
+</div>
+`;
+} else if (menu === 'logs') {
+content = `
+<h2 style="color: #9333ea; font-size: 2.5rem; margin-bottom: 2rem;">📋 Activity Logs</h2>
+<div class="card">
+${['User @john_doe logged in', 'Complaint #C-001 status changed', 'Admin @kenn updated settings', 'New user registered'].map((log, i) => `
+<div style="background: rgba(147,51,234,0.05); border-left: 4px solid #9333ea; padding: 1rem; margin-bottom: 0.5rem; border-radius: 10px;">
+<span style="color: #a1a1aa; font-size: 0.85rem;">${i + 1} hour ago</span><br>${log}
+</div>
+`).join('')}
+</div>
+`;
+}
+
+document.getElementById('adminContent').innerHTML = content;
+}
+
+function toggleWatermark() {
+const wm = document.getElementById('watermark');
+wm.style.display = wm.style.display === 'none' ? 'block' : 'none';
+alert(wm.style.display === 'none' ? '🚫 Watermark Hidden' : '✅ Watermark Visible');
+}
+
+function updateComplaint(id, status) {
+complaints = complaints.map(c => c.id === id ? {...c, status} : c);
+showAdminMenu('complaints');
+alert(`✅ Complaint ${id} updated to ${status}`);
+}
+
+function addNote(id) {
+const note = prompt('Add internal note:');
+if (note) {
+complaints = complaints.map(c => c.id === id ? {...c, note} : c);
+showAdminMenu('complaints');
+alert('✅ Note added!');
+}
+}
+
+function openComplaintModal() {
+document.getElementById('modalTitle').textContent = '💬 Submit Complaint';
+document.getElementById('modalBody').innerHTML = `
+<textarea rows="5" id="complaintText" placeholder="Describe your issue..."></textarea>
+<button class="btn btn-primary" style="width: 100%;" onclick="submitComplaint()">Send Complaint</button>
+`;
+document.getElementById('modal').classList.add('active');
+}
+
+function submitComplaint() {
+const text = document.getElementById('complaintText').value;
+if (!text) { alert('⚠️ Please enter your complaint!'); return; }
+complaints.push({id: 'C-' + (complaints.length + 1).toString().padStart(3, '0'), user: currentUser, text, status: 'Pending', note: ''});
+alert('✅ Complaint submitted!');
+closeModal();
+}
+
+function openAddUserModal() {
+document.getElementById('modalTitle').textContent = '➕ Add New User';
+document.getElementById('modalBody').innerHTML = `
+<input type="text" placeholder="Telegram ID">
+<input type="text" placeholder="Username">
+<input type="number" placeholder="Age">
+<select><option>USER</option><option>ADMIN</option><option>OWNER</option></select>
+<button class="btn btn-primary" style="width: 100%;" onclick="alert('✅ User added!'); closeModal();">Add User</button>
+`;
+document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() {
+document.getElementById('modal').classList.remove('active');
+}
+</script>
+
+</body>
+</html>
